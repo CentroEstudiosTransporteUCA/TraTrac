@@ -7,15 +7,18 @@
 # The devel/runtime tag pair below was verified against Docker Hub's registry (as of
 # 2026-09-10) to exist and match this project's exact `torch>=2.12.0` pin, using the cu130
 # CUDA index Group A1 (docs/IMPLEMENTATION_PLAN.md) already verified resolves for that pin
-# (cu128 only publishes wheels up to torch 2.11.0). Not build-tested — no `docker` available
+# (cu128 only publishes wheels up to torch 2.11.0). Not build-tested — no `podman build` run
 # in the environment this was written in. Re-verify both tags still exist before relying on
 # this if building much later; PyTorch's supported CUDA versions shift with each release.
+#
+# Built and run with Podman (see DEPLOYMENT.md), never Docker. Image references stay fully
+# qualified (docker.io/..., ghcr.io/...) because Podman does not assume a default registry.
 #
 # Not decided here: which CUDA/cuDNN version to pin for a *specific* deployment GPU (this
 # picks the version already validated for dev/training, not a deployment target).
 
-ARG PYTORCH_DEVEL_IMAGE=pytorch/pytorch:2.12.0-cuda13.0-cudnn9-devel
-ARG PYTORCH_RUNTIME_IMAGE=pytorch/pytorch:2.12.0-cuda13.0-cudnn9-runtime
+ARG PYTORCH_DEVEL_IMAGE=docker.io/pytorch/pytorch:2.12.0-cuda13.0-cudnn9-devel
+ARG PYTORCH_RUNTIME_IMAGE=docker.io/pytorch/pytorch:2.12.0-cuda13.0-cudnn9-runtime
 
 FROM ${PYTORCH_DEVEL_IMAGE} AS build
 
