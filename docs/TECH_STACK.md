@@ -17,7 +17,7 @@
 | Storage | Apache Parquet | — (shipped) |
 | Visualization | FiftyOne | — (not re-researched) |
 | Annotation | CVAT | — (not re-researched) |
-| Deployment | Docker + CUDA | — (not re-researched) |
+| Deployment | Podman (OCI container) + CUDA | — (not re-researched; Podman replaces Docker by project decision, see `../DEPLOYMENT.md`) |
 | Hardware | RTX 4090 / A100 | — |
 
 The rows marked ⚠️ replace picks from an earlier version of this document that turned out to be
@@ -266,9 +266,9 @@ by this pick, not resolved by it).
 
 ## Not re-researched this round
 
-Plane assignment, topology/lane-graph, FiftyOne, CVAT, and Docker/CUDA deployment weren't
+Plane assignment, topology/lane-graph, FiftyOne, CVAT, and container/CUDA deployment weren't
 audited in this investigation — the table above carries them forward unchanged from the
 original stack, not because they were confirmed, but because they weren't in scope. FiftyOne
-and Docker/CUDA were separately checked (and landed) as part of Group F's own exploration pass
+and container/CUDA (originally Docker, now Podman — see `../DEPLOYMENT.md`) were separately checked (and landed) as part of Group F's own exploration pass
 — see `cli_fiftyone.py`'s module docstring, which re-confirmed FiftyOne still fits on a 2026 check. CVAT
 remains genuinely unexamined.
