@@ -12,7 +12,10 @@ import typer
 from typer.testing import CliRunner
 
 from tratrac import cli
-from tratrac.cli import _open_video, _prepare_output_path, app
+from tratrac.cli import _prepare_output_path, app
+from tratrac.operations import tracking
+from tratrac.operations.errors import OperationError
+from tratrac.operations.tracking import open_video
 
 
 class TestPrepareOutputPath:
@@ -216,14 +219,14 @@ class TestCheckMode:
 		def _boom(*args: object, **kwargs: object) -> object:
 			raise AssertionError("--check must not open the video")
 
-		monkeypatch.setattr(cli, "OpenCvVideoSource", _boom)
+		monkeypatch.setattr(tracking, "OpenCvVideoSource", _boom)
 		config = _full_config(tmp_path, video=_video(tmp_path))
 		result = CliRunner().invoke(app, ["--config", str(config), "--check"])
 		assert result.exit_code == 0
 
 
 class TestOpenVideo:
-	def test_translates_open_value_error_to_bad_parameter(
+	def test_translates_open_value_error_to_operation_error(
 		self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 	) -> None:
 		class _Boom:
@@ -236,10 +239,10 @@ class TestOpenVideo:
 			def __exit__(self, *args: object) -> None:
 				pass
 
-		monkeypatch.setattr(cli, "OpenCvVideoSource", _Boom)
+		monkeypatch.setattr(tracking, "OpenCvVideoSource", _Boom)
 		with (
-			pytest.raises(typer.BadParameter, match="video duration"),
-			_open_video(tmp_path / "v.mp4", start_seconds=99.0, end_seconds=None, process_fps=None),
+			pytest.raises(OperationError, match="video duration"),
+			open_video(tmp_path / "v.mp4", start_seconds=99.0, end_seconds=None, process_fps=None),
 		):
 			pass
 
@@ -259,8 +262,8 @@ class TestOpenVideo:
 			def __exit__(self, *args: object) -> None:
 				events.append("exit")
 
-		monkeypatch.setattr(cli, "OpenCvVideoSource", _Fake)
-		with _open_video(
+		monkeypatch.setattr(tracking, "OpenCvVideoSource", _Fake)
+		with open_video(
 			tmp_path / "v.mp4", start_seconds=None, end_seconds=None, process_fps=None
 		) as source:
 			events.append(type(source).__name__)

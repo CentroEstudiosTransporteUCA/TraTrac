@@ -6,8 +6,8 @@ emitted ``.trj`` back to assert that a homography-fitted transforms file project
 metres + ``DIMENSIONS.Scale = 1.0``, and that a scale-only one leaves the pre-MVP2 image-space
 path unchanged. See src/tratrac/application/WORLD_PROJECTION.md.
 
-The homography fixtures reuse ``cli_preprocess.py``'s own fitting helpers (``_fit_whole_scene``/
-``_fit_per_plane``) rather than re-deriving the math by hand, so these tests exercise the real
+The homography fixtures reuse ``cli_preprocess.py``'s own fitting helpers (``fit_whole_scene``/
+``fit_per_plane``) rather than re-deriving the math by hand, so these tests exercise the real
 production fitting code and stay focused on what ``tratrac-postprocess`` itself does with an
 already-fitted transforms file.
 """
@@ -24,7 +24,6 @@ from typer.testing import CliRunner
 
 from tratrac.application.coordinate_transforms import TransformTable
 from tratrac.cli_postprocess import app
-from tratrac.cli_preprocess import _fit_per_plane, _fit_whole_scene
 from tratrac.domain.detection import Detection, TrackedDetection, VehicleClass
 from tratrac.domain.frame import VideoMetadata
 from tratrac.domain.geometry import BoundingBox, Point2D, Polygon
@@ -35,6 +34,7 @@ from tratrac.infrastructure.tracks.parquet import ParquetTrackSink
 from tratrac.infrastructure.tracks.smoothed_parquet import read_smoothed_tracks
 from tratrac.infrastructure.transform.records import ScaleFunction, TransformRow
 from tratrac.infrastructure.transform.sink import CoordinateTransformSink, whole_canvas
+from tratrac.operations.preprocessing import fit_per_plane, fit_whole_scene
 
 _META = VideoMetadata(width=200, height=200, fps=10.0, total_frames=10)
 
@@ -118,9 +118,9 @@ def _write_homography_transforms(
 	pose = TransformTable([])
 	calibration_data = _calibration_from_dict(calibration)
 	rows = (
-		_fit_per_plane(calibration_data, pose, plane_zones, frame_indices)
+		fit_per_plane(calibration_data, pose, plane_zones, frame_indices)
 		if plane_zones is not None
-		else _fit_whole_scene(calibration_data, pose, frame_indices, width, height)
+		else fit_whole_scene(calibration_data, pose, frame_indices, width, height)
 	)
 	with CoordinateTransformSink(path, width=width, height=height) as sink:
 		for row in rows:

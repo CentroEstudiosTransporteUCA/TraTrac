@@ -23,6 +23,9 @@ from tratrac.domain.progress import (
 	ProcessingFinished,
 	ProcessingStarted,
 	ProgressEvent,
+	StageAdvanced,
+	StageFinished,
+	StageStarted,
 )
 
 
@@ -57,6 +60,9 @@ class ConsoleProgressReporter:
 		self._bar_factory = bar_factory
 		self._bar: _Bar | None = None
 		self._advanced = 0  # frames already pushed into the bar (to compute the delta)
+		# Counted stages of the non-pipeline operations (smoothing, estimating, rendering);
+		# they run one at a time, so a single slot suffices.
+		self._stage_bar: _Bar | None = None
 
 	def receive(self, event: ProgressEvent) -> None:
 		match event:
@@ -68,6 +74,13 @@ class ConsoleProgressReporter:
 				self._close()
 			case ProcessingFailed():
 				self._on_failed(event)
+			case StageStarted():
+				self._on_stage_started(event)
+			case StageAdvanced():
+				if self._stage_bar is not None:
+					self._stage_bar.update(event.count)
+			case StageFinished():
+				self._close_stage()
 			case _:
 				# Unknown future event: a console reporter safely ignores it.
 				pass
@@ -79,6 +92,16 @@ class ConsoleProgressReporter:
 			total=meta.total_frames if meta.total_frames > 0 else None,
 			desc="Processing",
 			unit="frame",
+			file=self._stream,
+			dynamic_ncols=True,
+		)
+
+	def _on_stage_started(self, event: StageStarted) -> None:
+		self._close_stage()
+		self._stage_bar = self._bar_factory(
+			total=event.total,
+			desc=event.stage,
+			unit=event.unit,
 			file=self._stream,
 			dynamic_ncols=True,
 		)
@@ -98,6 +121,11 @@ class ConsoleProgressReporter:
 		self._close()
 		self._stream.write(f"Failed at frame {event.frame_index}: {event.error}\n")
 		self._stream.flush()
+
+	def _close_stage(self) -> None:
+		if self._stage_bar is not None:
+			self._stage_bar.close()
+			self._stage_bar = None
 
 	def _close(self) -> None:
 		if self._bar is not None:
