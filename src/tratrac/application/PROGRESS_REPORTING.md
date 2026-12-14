@@ -38,6 +38,7 @@ describes *what happened*, never *how to render it*:
 | `FrameProcessed` | after each frame is exported | absolute frame index, frames done (this run), windowed total, timestamp, active tracks; behaviour: `fraction`, `percent` |
 | `ProcessingFinished` | after the last frame | frames processed |
 | `ProcessingFailed` | a frame raised (error re-raises after) | frame index, error message |
+| `StageStarted` / `StageAdvanced` / `StageFinished` | a counted stage of a non-pipeline operation (smoothing, estimating, rendering — `operations/`) | stage name, total (or `None`), unit / increment / — |
 
 `FrameProcessed.fraction` is `frames_done / total_frames` (not the absolute
 `frame_index`): with an analysis window (`src/tratrac/infrastructure/video/TIME_WINDOW.md`) the index is

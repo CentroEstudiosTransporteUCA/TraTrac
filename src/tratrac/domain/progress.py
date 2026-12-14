@@ -72,3 +72,31 @@ class ProcessingFailed(ProgressEvent):
 
 	frame_index: int
 	error: str
+
+
+@dataclass(frozen=True, slots=True)
+class StageStarted(ProgressEvent):
+	"""Emitted when a non-pipeline operation (smoothing, estimating, rendering) starts a
+	counted stage. ``total`` is ``None`` when unknown; ``unit`` names what is counted
+	(``"frame"``, ``"track"``)."""
+
+	stage: str
+	total: int | None
+	unit: str
+
+
+@dataclass(frozen=True, slots=True)
+class StageAdvanced(ProgressEvent):
+	"""Emitted as a counted stage completes ``count`` more units (an increment, not a
+	running total)."""
+
+	stage: str
+	count: int = 1
+
+
+@dataclass(frozen=True, slots=True)
+class StageFinished(ProgressEvent):
+	"""Emitted once a counted stage has completed. A stage that fails emits no
+	finish event; the error propagates instead."""
+
+	stage: str
